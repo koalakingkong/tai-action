@@ -7,7 +7,7 @@ on:
   workflow_dispatch: # Tombol manual "Run workflow" di GitHub Actions
 
 jobs:
-  sync-ayamkalkun:
+  sync:
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -38,7 +38,7 @@ jobs:
           pip install requests firebase-admin
 
       # 5. Jalankan kalkun.py dari folder private
-      - name: Ekstraksi
+      - name: Extraction
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           FIREBASE_DATABASE_URL: ${{ secrets.FIREBASE_DATABASE_URL }}
