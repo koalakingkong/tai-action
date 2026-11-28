@@ -1,0 +1,48 @@
+name: ayamkalkun
+
+on:
+  schedule:
+    # Otomatis berjalan setiap 30 menit
+    - cron: '*/15 * * * *'
+  workflow_dispatch: # Tombol manual "Run workflow" di GitHub Actions
+
+jobs:
+  sync-ayamkalkun:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      # 1. Checkout Repo Publik ini (tempat workflow berada)
+      - name: Checkout Public Repository
+        uses: actions/checkout@v4
+
+      # 2. Checkout Repo Private yang berisi kalkun.py menggunakan PAT
+      - name: Checkout Private Core Scraper
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ secrets.PRIVATE_REPO_NAME }} # Contoh Secret: Username/NamaRepoPrivate
+          token: ${{ secrets.GH_PAT }}                 # GitHub Personal Access Token dengan izin read repo private
+          path: private_core                           # Folder sementara tempat kalkun.py ditarik
+
+      # 3. Setup Lingkungan Python
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # 4. Install Dependencies
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests firebase-admin
+
+      # 5. Jalankan kalkun.py dari folder private
+      - name: Ekstraksi ayamkalkun via kalkun.py
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_DATABASE_URL: ${{ secrets.FIREBASE_DATABASE_URL }}
+          TAIFOOD_CATEGORY_ID: ${{ secrets.TAIFOOD_CATEGORY_ID || '-globalSports' }}
+          TAIFOOD_CATEGORY_NAME: ${{ secrets.TAIFOOD_CATEGORY_NAME || 'EVENT GLOBAL FHD' }}
+          TAIFOOD_CATEGORY_ORDER: ${{ secrets.TAIFOOD_CATEGORY_ORDER || '3' }}
+        run: python private_core/tai.py
